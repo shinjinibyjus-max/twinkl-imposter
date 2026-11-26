@@ -266,9 +266,16 @@ function fmt(s){const m=Math.floor(s/60);return m+":"+String(s%60).padStart(2,'0
 
 let myId=null,state=null,myCard=null,amHost=false,roomCode=null,myName="";
 let selectedCat="(random)",selectedImp=1,myVote=null,clockOffset=0;
+function stableId(){
+  try{let v=localStorage.getItem("twinkl_pid");if(!v){v=(window.crypto&&crypto.randomUUID)?crypto.randomUUID():('p'+Math.random().toString(36).slice(2)+Date.now().toString(36));localStorage.setItem("twinkl_pid",v);}return v;}
+  catch(e){if(!window.__pid)window.__pid='p'+Math.random().toString(36).slice(2)+Date.now().toString(36);return window.__pid;}
+}
+const PID=stableId();
+function saveName(n){try{localStorage.setItem("twinkl_name",n);}catch(e){}}
+function clearSaved(){try{localStorage.removeItem("twinkl_name");}catch(e){}}
 
 const socket = io({ transports:["websocket","polling"] });
-socket.on("connect",()=>setConn(true));
+socket.on("connect",()=>{ setConn(true); if(roomCode&&myName){ socket.emit("join",{code:roomCode,name:myName,pid:PID}); } });
 socket.on("disconnect",()=>setConn(false));
 function setConn(ok){
   [["home-dot","home-text"],["conn-dot","conn-text"],["conn-dot2","conn-text2"]].forEach(([d,t])=>{
@@ -279,11 +286,11 @@ function setConn(ok){
 }
 
 socket.on("joined",d=>{
-  myId=d.id;roomCode=d.code;myName=d.name;
+  myId=d.id;roomCode=d.code;myName=d.name;saveName(d.name);
   try{history.replaceState(null,"","#"+d.code);}catch(e){}
   $('lobby-code').textContent=d.code;showScreen('s-lobby');
 });
-socket.on("errorMsg",d=>toast(d.msg||"Something went wrong."));
+socket.on("errorMsg",d=>{ toast(d.msg||"Something went wrong."); if(/no room/i.test(d.msg||"")){ roomCode=null; clearSaved(); } });
 socket.on("card",c=>{ myCard=c; const f=$('flip'); if(f) f.classList.remove('flipped'); myVote=null; });
 socket.on("state",s=>{
   state=s; amHost=(s.hostId===myId);
@@ -458,17 +465,23 @@ $('seg-imp').querySelectorAll('button').forEach(b=>{
     $('seg-imp').querySelectorAll('button').forEach(x=>x.classList.remove('on'));b.classList.add('on');};
 });
 
-(function(){const h=(location.hash||"").replace('#','').toUpperCase().replace(/[^A-Z]/g,'').slice(0,4);if(h.length===4)$('code').value=h;})();
+(function(){
+  const h=(location.hash||"").replace('#','').toUpperCase().replace(/[^A-Z]/g,'').slice(0,4);
+  let savedName="";try{savedName=localStorage.getItem("twinkl_name")||"";}catch(e){}
+  if(h.length===4)$('code').value=h;
+  if(savedName)$('name1').value=savedName;
+  if(h.length===4&&savedName){ myName=savedName; roomCode=h; if(socket.connected) socket.emit("join",{code:h,name:savedName,pid:PID}); }
+})();
 $('code').addEventListener('input',e=>{e.target.value=e.target.value.toUpperCase().replace(/[^A-Z]/g,'').slice(0,4);});
 
-$('btn-create').onclick=()=>{const n=$('name1').value.trim();if(!n){$('name1').focus();return toast("Enter your name first");}myName=n;socket.emit("create",{name:n});};
+$('btn-create').onclick=()=>{const n=$('name1').value.trim();if(!n){$('name1').focus();return toast("Enter your name first");}myName=n;socket.emit("create",{name:n,pid:PID});};
 $('btn-join').onclick=()=>{const n=$('name1').value.trim();if(!n){$('name1').focus();return toast("Enter your name first");}
   const c=$('code').value.trim().toUpperCase().replace(/[^A-Z]/g,'').slice(0,4);if(c.length!==4){$('code').focus();return toast("Enter the 4-letter code");}
-  myName=n;socket.emit("join",{code:c,name:n});};
+  myName=n;roomCode=c;socket.emit("join",{code:c,name:n,pid:PID});};
 $('btn-start').onclick=()=>socket.emit("start",{category:selectedCat,imposters:selectedImp});
 $('btn-copy').onclick=async()=>{const link=location.href.split('#')[0]+"#"+roomCode;
   try{await navigator.clipboard.writeText(link);toast("Link copied");}catch(e){toast(link);}};
-function leave(e){if(e)e.preventDefault();try{history.replaceState(null,"","#");}catch(err){}location.reload();}
+function leave(e){if(e)e.preventDefault();clearSaved();roomCode=null;myName="";try{history.replaceState(null,"","#");}catch(err){}location.reload();}
 $('leave-link').onclick=leave;$('leave-link2').onclick=leave;
 </script>
 </body>
