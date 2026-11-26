@@ -4,97 +4,131 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <title>Twinkl Imposter</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
 <style>
   :root{
     --blue:#2563eb;--blue-mid:#3b82f6;--blue-dark:#1e40af;--blue-deep:#1e3a8a;
-    --navy:#0f2550;--ink:#101f3d;--coral:#ff6b6b;--yellow:#ffc93c;
-    --paper:#eef3fb;--card:#ffffff;--muted:#5a6b8a;--line:#d6e0f2;
+    --navy:#0f2550;--ink:#132244;--coral:#ff5a5a;--pink:#ff4fa3;--pink-deep:#e0338a;
+    --yellow:#ffc93c;--paper:#eef3fb;--card:#ffffff;--muted:#5a6b8a;--line:#d6e0f2;
     --good:#19b36b;--bad:#ef4d5a;--shadow:0 10px 30px rgba(15,37,80,.14);
+    --display:'Fredoka','Nunito',sans-serif;
   }
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
   html,body{margin:0;padding:0}
   body{
-    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    font-family:'Nunito',-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
     background:radial-gradient(1200px 520px at 50% -200px,#dbe7ff 0%,rgba(219,231,255,0) 70%),var(--paper);
     color:var(--ink);min-height:100vh;min-height:100dvh;line-height:1.5;-webkit-font-smoothing:antialiased;
   }
-  .wrap{max-width:560px;margin:0 auto;padding:18px 16px 40px;min-height:100vh;min-height:100dvh;display:flex;flex-direction:column}
+  /* doodles */
+  #doodles{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden}
+  #doodles svg{position:absolute}
+  .wrap{position:relative;z-index:1;max-width:560px;margin:0 auto;padding:18px 16px 40px;min-height:100vh;min-height:100dvh;display:flex;flex-direction:column}
   .brand{display:flex;align-items:center;justify-content:center;gap:10px;margin:6px 0 18px}
-  .brand .star{width:30px;height:30px;flex:none}
-  .brand h1{font-size:22px;margin:0;letter-spacing:.2px;font-weight:800;color:var(--blue-deep)}
-  .brand h1 span{color:var(--blue-mid)}
+  .brand .star{width:34px;height:34px;flex:none}
+  .brand h1{font-family:var(--display);font-size:26px;margin:0;letter-spacing:.3px;font-weight:700;color:var(--blue-deep)}
+  .brand h1 span{color:var(--pink)}
   .screen{display:none;flex:1;flex-direction:column}
   .screen.active{display:flex}
-  .card{background:var(--card);border:1px solid var(--line);border-radius:20px;box-shadow:var(--shadow);padding:20px;margin-bottom:16px}
-  h2{font-size:18px;margin:0 0 4px;font-weight:800}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:22px;box-shadow:var(--shadow);padding:20px;margin-bottom:16px}
+  h2{font-family:var(--display);font-size:19px;margin:0 0 4px;font-weight:700}
   .sub{color:var(--muted);font-size:14px;margin:0 0 16px}
-  label{display:block;font-weight:700;font-size:13px;margin:0 0 6px;color:var(--blue-deep)}
+  label{display:block;font-weight:800;font-size:13px;margin:0 0 6px;color:var(--blue-deep)}
   input[type=text]{width:100%;font-size:17px;padding:14px;border:2px solid var(--line);border-radius:14px;background:#fff;color:var(--ink);outline:none;font-family:inherit;transition:border-color .15s}
   input[type=text]:focus{border-color:var(--blue)}
-  input.code{text-transform:uppercase;letter-spacing:6px;font-weight:800;text-align:center;font-size:24px}
-  .btn{display:block;width:100%;border:none;border-radius:14px;padding:15px 16px;font-size:16px;font-weight:800;font-family:inherit;cursor:pointer;transition:transform .08s ease,filter .15s;margin-top:12px}
+  input.code{text-transform:uppercase;letter-spacing:6px;font-weight:800;text-align:center;font-size:24px;font-family:var(--display)}
+  .btn{display:block;width:100%;border:none;border-radius:14px;padding:15px 16px;font-size:16px;font-weight:700;font-family:var(--display);cursor:pointer;transition:transform .08s ease,filter .15s;margin-top:12px}
   .btn:active{transform:translateY(1px)}
   .btn-primary{background:var(--blue);color:#fff;box-shadow:0 8px 18px rgba(37,99,235,.35)}
   .btn-primary:hover{filter:brightness(1.07)}
-  .btn-coral{background:var(--coral);color:#fff;box-shadow:0 8px 18px rgba(255,107,107,.35)}
+  .btn-coral{background:var(--coral);color:#fff;box-shadow:0 8px 18px rgba(255,90,90,.35)}
+  .btn-pink{background:var(--pink);color:#fff;box-shadow:0 8px 18px rgba(255,79,163,.35)}
   .btn-ghost{background:#e5ecfb;color:var(--blue-deep);box-shadow:none}
   .btn-ghost:hover{background:#d8e3fa}
   .btn[disabled]{opacity:.5;cursor:not-allowed}
   .btn-sm{padding:10px 12px;font-size:14px;margin-top:0;width:auto}
-  .or{display:flex;align-items:center;gap:12px;color:var(--muted);font-size:13px;margin:4px 0;font-weight:700}
+  .or{display:flex;align-items:center;gap:12px;color:var(--muted);font-size:13px;margin:4px 0;font-weight:800}
   .or::before,.or::after{content:"";height:1px;background:var(--line);flex:1}
-  .pill{display:inline-flex;align-items:center;gap:6px;background:#e5ecfb;color:var(--blue-deep);border-radius:999px;padding:5px 12px;font-size:13px;font-weight:700}
+  .pill{display:inline-flex;align-items:center;gap:6px;background:#e5ecfb;color:var(--blue-deep);border-radius:999px;padding:5px 12px;font-size:13px;font-weight:800}
   .status{text-align:center;color:var(--muted);font-size:13px;margin-top:auto;padding-top:14px}
   .dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--muted);margin-right:6px;vertical-align:middle}
   .dot.on{background:var(--good)}.dot.off{background:var(--bad)}
-  .codebox{display:flex;align-items:center;justify-content:space-between;gap:10px;background:linear-gradient(135deg,var(--blue),var(--blue-deep));color:#fff;border-radius:16px;padding:16px 18px;margin-bottom:14px}
+  .codebox{display:flex;align-items:center;justify-content:space-between;gap:10px;background:linear-gradient(135deg,var(--blue),var(--blue-deep));color:#fff;border-radius:18px;padding:16px 18px;margin-bottom:14px}
   .codebox .lbl{font-size:12px;opacity:.85;font-weight:700;text-transform:uppercase;letter-spacing:1px}
-  .codebox .val{font-size:30px;font-weight:900;letter-spacing:8px;line-height:1}
+  .codebox .val{font-family:var(--display);font-size:32px;font-weight:700;letter-spacing:8px;line-height:1}
   .codebox .btn-sm{background:#fff;color:var(--blue-deep)}
   .players{display:flex;flex-direction:column;gap:8px}
   .player{display:flex;align-items:center;gap:10px;padding:10px 12px;border:1px solid var(--line);border-radius:14px;background:#fff}
-  .avatar{width:34px;height:34px;border-radius:50%;flex:none;display:flex;align-items:center;justify-content:center;font-weight:800;color:#fff;font-size:15px}
+  .avatar{width:34px;height:34px;border-radius:50%;flex:none;display:flex;align-items:center;justify-content:center;font-weight:800;color:#fff;font-size:15px;font-family:var(--display)}
   .player .nm{font-weight:700;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   .player .tag{font-size:12px;font-weight:800;color:var(--blue-deep);background:#dbe6fd;border-radius:999px;padding:3px 9px}
   .player.voteable{cursor:pointer}
   .player.voteable:hover{border-color:var(--blue)}
-  .player.picked{border-color:var(--blue);box-shadow:0 0 0 2px rgba(37,99,235,.28)}
+  .player.picked{border-color:var(--pink);box-shadow:0 0 0 2px rgba(255,79,163,.3)}
   .votecount{font-size:13px;font-weight:800;color:var(--muted);background:#eef3fb;border-radius:999px;padding:3px 10px;min-width:26px;text-align:center}
-  .reveal{perspective:1200px;margin:8px 0 4px}
+  .score{font-family:var(--display);font-weight:700;color:var(--blue-deep);background:#e5ecfb;border-radius:999px;padding:3px 12px;font-size:14px}
+  .score.lead{background:var(--yellow);color:#6b4e00}
+  /* timer */
+  .timer{font-family:var(--display);font-weight:700;font-size:44px;text-align:center;color:var(--blue-deep);margin:2px 0 10px;letter-spacing:1px;line-height:1}
+  .timer.urgent{color:var(--pink-deep)}
+  .timer .tlabel{display:block;font-family:'Nunito';font-size:12px;font-weight:800;letter-spacing:1.5px;text-transform:uppercase;color:var(--muted);margin-bottom:2px}
+  /* card */
+  .reveal{perspective:1200px;margin:6px 0 4px}
   .flip{position:relative;width:100%;aspect-ratio:3/2;transition:transform .5s;transform-style:preserve-3d;cursor:pointer}
   .flip.flipped{transform:rotateY(180deg)}
-  .face{position:absolute;inset:0;backface-visibility:hidden;border-radius:22px;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:18px;text-align:center}
+  .face{position:absolute;inset:0;backface-visibility:hidden;border-radius:22px;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:16px;text-align:center}
   .face.back{background:linear-gradient(135deg,var(--blue),var(--navy));color:#fff}
-  .face.back .tap{font-weight:800;font-size:18px;letter-spacing:.3px}
+  .face.back .tap{font-family:var(--display);font-weight:700;font-size:19px;letter-spacing:.3px}
   .face.back .hint{opacity:.85;font-size:13px;margin-top:6px}
   .face.front{transform:rotateY(180deg);background:#fff;border:3px solid var(--blue)}
   .face.front.imposter{border-color:var(--coral);background:#fff6f6}
-  .face .emoji{font-size:62px;line-height:1;margin-bottom:6px}
+  .face .pic{width:110px;height:110px;margin-bottom:4px;object-fit:contain}
+  .face .emoji{font-size:62px;line-height:1;margin-bottom:4px}
   .face .kicker{font-size:12px;font-weight:800;letter-spacing:1.5px;text-transform:uppercase;color:var(--muted)}
-  .face .word{font-size:32px;font-weight:900;margin:4px 0;color:var(--blue-deep);word-break:break-word}
+  .face .word{font-family:var(--display);font-size:32px;font-weight:700;margin:2px 0;color:var(--blue-deep);word-break:break-word}
   .face.imposter .word{color:var(--coral)}
   .face .cat{font-size:14px;color:var(--muted);font-weight:700}
-  .rules{background:#e9f0fc;border:1px solid #cfdef7;border-radius:14px;padding:14px 16px;font-size:14px;color:#3a4a6b}
-  .rules b{color:var(--blue-deep)}.rules ol{margin:8px 0 0;padding-left:18px}.rules li{margin:4px 0}
-  .banner{border-radius:16px;padding:18px;text-align:center;margin-bottom:14px;font-weight:800}
+  .rules{background:#e9f0fc;border:1px solid #cfdef7;border-radius:16px;padding:14px 16px;font-size:14px;color:#3a4a6b}
+  .rules b{color:var(--blue-deep);font-family:var(--display)}.rules ol{margin:8px 0 0;padding-left:18px}.rules li{margin:4px 0}
+  .banner{border-radius:18px;padding:18px;text-align:center;margin-bottom:14px;font-weight:800;font-family:var(--display)}
   .banner.caught{background:#e7f8ef;color:var(--good);border:1px solid #bdecd0}
   .banner.escaped{background:#fdecee;color:var(--bad);border:1px solid #f6c7cc}
-  .banner .big{font-size:22px;display:block;margin-top:4px}
-  .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:12px 18px;border-radius:999px;font-weight:700;font-size:14px;opacity:0;transition:opacity .25s;pointer-events:none;z-index:50;max-width:90%;text-align:center}
+  .banner .big{font-size:24px;display:block;margin-top:4px}
+  .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:12px 18px;border-radius:999px;font-weight:700;font-size:14px;opacity:0;transition:opacity .25s;pointer-events:none;z-index:60;max-width:90%;text-align:center}
   .toast.show{opacity:1}
   .row{display:flex;gap:10px}.row .btn{flex:1}
   .mini{font-size:12px;color:var(--muted);text-align:center;margin-top:10px}
   .seg{display:flex;gap:8px;margin-top:6px;flex-wrap:wrap}
-  .seg button{flex:1;min-width:84px;border:2px solid var(--line);background:#fff;border-radius:12px;padding:10px;font-weight:800;font-family:inherit;cursor:pointer;color:var(--muted);font-size:14px}
+  .seg button{flex:1;min-width:84px;border:2px solid var(--line);background:#fff;border-radius:12px;padding:10px;font-weight:700;font-family:var(--display);cursor:pointer;color:var(--muted);font-size:14px}
   .seg button.on{border-color:var(--blue);background:#e5ecfb;color:var(--blue-deep)}
   .foot{text-align:center;font-size:11px;color:var(--muted);margin-top:10px;opacity:.8}
+  /* blink overlay for voting time */
+  #blink{position:fixed;inset:0;pointer-events:none;z-index:40;opacity:0}
+  body.blink #blink{animation:blinkpulse .85s ease-in-out infinite}
+  @keyframes blinkpulse{
+    0%,100%{opacity:0;box-shadow:inset 0 0 0 0 rgba(255,79,163,0)}
+    50%{opacity:1;box-shadow:inset 0 0 0 12px rgba(255,79,163,.55);background:rgba(255,79,163,.05)}
+  }
 </style>
 </head>
 <body>
+<div id="doodles" aria-hidden="true">
+  <svg width="90" height="90" viewBox="0 0 90 90" style="top:70px;left:-12px;opacity:.5"><path d="M20 70 C35 40 55 40 70 70" fill="none" stroke="#ff4fa3" stroke-width="4" stroke-linecap="round"/><circle cx="20" cy="70" r="4" fill="#ff4fa3"/><circle cx="70" cy="70" r="4" fill="#ff4fa3"/></svg>
+  <svg width="70" height="70" viewBox="0 0 70 70" style="top:120px;right:-6px;opacity:.5"><path d="M35 6l7 16 17 2-12 12 4 17-16-9-16 9 4-17-12-12 17-2z" fill="none" stroke="#3b82f6" stroke-width="4" stroke-linejoin="round"/></svg>
+  <svg width="80" height="40" viewBox="0 0 80 40" style="top:300px;left:-10px;opacity:.45"><path d="M4 20q8-16 16 0t16 0 16 0 16 0" fill="none" stroke="#3b82f6" stroke-width="4" stroke-linecap="round"/></svg>
+  <svg width="60" height="60" viewBox="0 0 60 60" style="bottom:140px;right:-8px;opacity:.45"><path d="M30 52C16 42 8 34 8 24a12 12 0 0124-4 12 12 0 0124 4c0 10-8 18-22 28z" fill="none" stroke="#ff4fa3" stroke-width="4" stroke-linejoin="round"/></svg>
+  <svg width="64" height="64" viewBox="0 0 64 64" style="bottom:70px;left:-10px;opacity:.4"><path d="M32 6v52M6 32h52" stroke="#3b82f6" stroke-width="4" stroke-linecap="round"/><path d="M14 14l36 36M50 14L14 50" stroke="#ff4fa3" stroke-width="3" stroke-linecap="round" opacity=".8"/></svg>
+  <svg width="54" height="54" viewBox="0 0 54 54" style="top:420px;right:6px;opacity:.4"><path d="M27 8l5 11 12 1-9 8 3 12-11-6-11 6 3-12-9-8 12-1z" fill="none" stroke="#ffc93c" stroke-width="4" stroke-linejoin="round"/></svg>
+  <svg width="50" height="50" viewBox="0 0 50 50" style="top:230px;right:30px;opacity:.4"><circle cx="12" cy="12" r="3" fill="#3b82f6"/><circle cx="26" cy="20" r="3" fill="#ff4fa3"/><circle cx="40" cy="12" r="3" fill="#3b82f6"/><circle cx="20" cy="36" r="3" fill="#ffc93c"/><circle cx="36" cy="34" r="3" fill="#ff4fa3"/></svg>
+</div>
+<div id="blink"></div>
+
 <div class="wrap">
   <div class="brand">
     <svg class="star" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-      <path d="M12 1.6l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4 6.1 20.6l1.2-6.5L2.5 8.5l6.6-.9L12 1.6z" fill="#ffc93c" stroke="#2563eb" stroke-width="1.1" stroke-linejoin="round"/>
+      <path d="M12 1.6l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4 6.1 20.6l1.2-6.5L2.5 8.5l6.6-.9L12 1.6z" fill="#ff4fa3" stroke="#e0338a" stroke-width="1.1" stroke-linejoin="round"/>
     </svg>
     <h1>Twinkl <span>Imposter</span></h1>
   </div>
@@ -115,10 +149,10 @@
     <div class="rules">
       <b>How it works</b>
       <ol>
-        <li>Everyone gets the same secret word, except one player, the imposter, who only sees the category.</li>
-        <li>Go round the room. Each person says ONE word linked to the secret word.</li>
-        <li>The imposter bluffs to blend in. Then everyone votes.</li>
-        <li>Catch the imposter and the group wins. Survive the vote and the imposter wins.</li>
+        <li>Everyone gets the same secret word, except one imposter, who only sees the category.</li>
+        <li>Clue time (2:50): go round and each say ONE word linked to the secret word.</li>
+        <li>The screen pulses pink when voting is near. Voting lasts 1 minute.</li>
+        <li>Catch the imposter: each innocent scores +1. Imposter survives: the imposter scores +2.</li>
       </ol>
     </div>
     <div class="status"><span class="dot" id="home-dot"></span><span id="home-text">Connecting...</span></div>
@@ -135,6 +169,7 @@
       <p class="sub" id="lobby-hint">Waiting for people to join...</p>
       <div class="players" id="lobby-players"></div>
     </div>
+    <div id="lobby-scores"></div>
     <div class="card" id="host-controls" style="display:none">
       <h2>Game settings</h2>
       <label>Category</label>
@@ -157,10 +192,11 @@
   <!-- GAME -->
   <section id="s-game" class="screen">
     <div class="card">
-      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
         <span class="pill" id="game-cat">Category</span>
-        <span class="pill" id="game-phase">Reveal</span>
+        <span class="pill" id="game-phase">Clue time</span>
       </div>
+      <div class="timer" id="timer"><span class="tlabel" id="timer-label">Clue time</span><span id="timer-val">2:50</span></div>
       <div class="reveal">
         <div class="flip" id="flip">
           <div class="face back">
@@ -168,7 +204,8 @@
             <div class="hint">Keep your screen to yourself</div>
           </div>
           <div class="face front" id="front">
-            <div class="emoji" id="front-emoji">🎴</div>
+            <img class="pic" id="front-pic" alt="">
+            <div class="emoji" id="front-emoji" style="display:none"></div>
             <div class="kicker" id="front-kicker">Your word</div>
             <div class="word" id="front-word">...</div>
             <div class="cat" id="front-cat"></div>
@@ -183,6 +220,7 @@
       <div class="players" id="vote-players"></div>
     </div>
     <div id="results-card"></div>
+    <div id="game-scores"></div>
     <div class="card" id="host-game-controls" style="display:none">
       <div class="row" id="host-buttons"></div>
     </div>
@@ -203,38 +241,35 @@ const CATEGORY_EMOJI = {
   "Sports":"⚽","Travel":"✈️","Everyday Objects":"🧰","(random)":"🎲"
 };
 const WORD_EMOJI = {
-  // Food & Drink
   "Pizza":"🍕","Sushi":"🍣","Coffee":"☕","Pancakes":"🥞","Tacos":"🌮","Ramen":"🍜","Burger":"🍔","Ice Cream":"🍦","Avocado":"🥑","Spaghetti":"🍝","Popcorn":"🍿","Cheese":"🧀","Mango":"🥭","Chocolate":"🍫","Curry":"🍛","Pretzel":"🥨","Dumplings":"🥟","Waffles":"🧇","Smoothie":"🥤","Porridge":"🥣",
-  // Animals
   "Penguin":"🐧","Elephant":"🐘","Octopus":"🐙","Kangaroo":"🦘","Dolphin":"🐬","Giraffe":"🦒","Hedgehog":"🦔","Owl":"🦉","Panda":"🐼","Shark":"🦈","Sloth":"🦥","Flamingo":"🦩","Chameleon":"🦎","Koala":"🐨","Otter":"🦦","Raccoon":"🦝","Hippo":"🦛","Narwhal":"🐳","Meerkat":"🐾","Platypus":"🦆",
-  // Places
   "Beach":"🏖️","Airport":"🛫","Hospital":"🏥","Library":"📚","Casino":"🎰","Museum":"🏛️","Gym":"🏋️","Zoo":"🦁","Cinema":"🎬","Castle":"🏰","Supermarket":"🛒","Office":"🏢","Park":"🌳","Train Station":"🚉","Hotel":"🏨","Stadium":"🏟️","Aquarium":"🐠","Farm":"🚜","Lighthouse":"🗼","Market":"🧺",
-  // The Office
   "Meeting":"📅","Deadline":"⏰","Spreadsheet":"📊","Coffee Machine":"☕","Printer":"🖨️","Video Call":"📹","Stand-up":"🧍","Inbox":"📥","Whiteboard":"🖊️","Onboarding":"🤝","Lunch Break":"🍽️","Promotion":"📈","Overtime":"🌙","Brainstorm":"💡","Payslip":"💷","Appraisal":"📝","Water Cooler":"🚰","Out of Office":"🌴","Team Lunch":"🍱","Budget":"💰",
-  // Sports
   "Football":"⚽","Tennis":"🎾","Swimming":"🏊","Cycling":"🚴","Boxing":"🥊","Golf":"⛳","Cricket":"🏏","Yoga":"🧘","Marathon":"🏃","Basketball":"🏀","Surfing":"🏄","Skiing":"⛷️","Rugby":"🏉","Climbing":"🧗","Darts":"🎯","Badminton":"🏸","Rowing":"🚣","Netball":"🏐","Fencing":"🤺","Bowling":"🎳",
-  // Travel
   "Passport":"🛂","Suitcase":"🧳","Safari":"🦁","Cruise":"🛳️","Backpack":"🎒","Souvenir":"🎁","Jet Lag":"😴","Sunscreen":"🧴","Hostel":"🛏️","Road Trip":"🚗","Camping":"🏕️","Snorkelling":"🤿","Boarding Pass":"🎫","Postcard":"📮","Sightseeing":"📸","Beach Towel":"🧺","Map":"🗺️","Airport Lounge":"🛋️","Guidebook":"📖","Duty Free":"🛍️",
-  // Everyday Objects
   "Umbrella":"☂️","Toothbrush":"🪥","Scissors":"✂️","Candle":"🕯️","Mirror":"🪞","Pillow":"🛌","Headphones":"🎧","Wallet":"👛","Clock":"🕐","Ladder":"🪜","Kettle":"🫖","Remote":"📺","Stapler":"📎","Torch":"🔦","Hairbrush":"🪮","Notebook":"📓","Charger":"🔌","Sunglasses":"🕶️","Keys":"🔑","Bucket":"🪣"
 };
 const emojiFor = (word,cat)=> WORD_EMOJI[word] || CATEGORY_EMOJI[cat] || "🎴";
+function twemojiUrl(emoji){
+  const cps=[...emoji].map(c=>c.codePointAt(0)).filter(cp=>cp!==0xFE0F).map(cp=>cp.toString(16));
+  return "https://cdn.jsdelivr.net/gh/twitter/twemoji@14.0.2/assets/svg/"+cps.join("-")+".svg";
+}
 
 const $ = id => document.getElementById(id);
-const AV = ["#2563eb","#8a6bff","#ff6b6b","#0ea5a0","#f0803c","#19b36b","#e05fae","#2fa8d6"];
-function avColor(s){let h=0;for(let i=0;i<s.length;i++)h=(h*31+s.charCodeAt(i))>>>0;return AV[h%AV.length];}
+const AV = ["#2563eb","#8a6bff","#ff4fa3","#0ea5a0","#f0803c","#19b36b","#ff5a5a","#2fa8d6"];
+function avColor(s){s=s||"x";let h=0;for(let i=0;i<s.length;i++)h=(h*31+s.charCodeAt(i))>>>0;return AV[h%AV.length];}
 function initials(n){const p=(n||"?").trim().split(/\s+/);return((p[0]||"?")[0]+(p[1]?p[1][0]:"")).toUpperCase();}
 function showScreen(id){document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));$(id).classList.add('active');}
 let toastTimer=null;
 function toast(m){const t=$('toast');t.textContent=m;t.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.classList.remove('show'),2000);}
+function fmt(s){const m=Math.floor(s/60);return m+":"+String(s%60).padStart(2,'0');}
 
 let myId=null,state=null,myCard=null,amHost=false,roomCode=null,myName="";
-let selectedCat="(random)",selectedImp=1,myVote=null;
+let selectedCat="(random)",selectedImp=1,myVote=null,clockOffset=0;
 
 const socket = io({ transports:["websocket","polling"] });
-
-socket.on("connect",()=>{ setConn(true); });
-socket.on("disconnect",()=>{ setConn(false); });
+socket.on("connect",()=>setConn(true));
+socket.on("disconnect",()=>setConn(false));
 function setConn(ok){
   [["home-dot","home-text"],["conn-dot","conn-text"],["conn-dot2","conn-text2"]].forEach(([d,t])=>{
     const dot=$(d),txt=$(t);if(!dot)return;
@@ -246,17 +281,36 @@ function setConn(ok){
 socket.on("joined",d=>{
   myId=d.id;roomCode=d.code;myName=d.name;
   try{history.replaceState(null,"","#"+d.code);}catch(e){}
-  $('lobby-code').textContent=d.code;
-  showScreen('s-lobby');
+  $('lobby-code').textContent=d.code;showScreen('s-lobby');
 });
 socket.on("errorMsg",d=>toast(d.msg||"Something went wrong."));
 socket.on("card",c=>{ myCard=c; const f=$('flip'); if(f) f.classList.remove('flipped'); myVote=null; });
-socket.on("state",s=>{ state=s; amHost=(s.hostId===myId); applyState(); });
+socket.on("state",s=>{
+  state=s; amHost=(s.hostId===myId);
+  if(typeof s.serverNow==="number") clockOffset = s.serverNow - Date.now();
+  applyState();
+});
 
 function applyState(){
   if(!state)return;
   if(state.phase==="lobby"){ myCard=null; renderLobby(); showScreen('s-lobby'); }
   else { renderGame(); if(!$('s-game').classList.contains('active')) showScreen('s-game'); }
+}
+
+function scoreCard(title){
+  if(!state.scores || !state.scores.length) return null;
+  const wrap=document.createElement('div');wrap.className="card";
+  const h=document.createElement('h2');h.textContent=title;wrap.appendChild(h);
+  const list=document.createElement('div');list.className="players";
+  const lead=state.scores[0]&&state.scores[0].points>0?state.scores[0].points:-1;
+  state.scores.forEach(s=>{
+    const row=document.createElement('div');row.className="player";
+    const av=document.createElement('div');av.className="avatar";av.style.background=avColor(s.id);av.textContent=initials(s.name);
+    const nm=document.createElement('div');nm.className="nm";nm.textContent=s.name+(s.id===myId?" (you)":"");
+    const pts=document.createElement('span');pts.className="score"+(s.points===lead?" lead":"");pts.textContent=s.points+(s.points===1?" pt":" pts");
+    row.appendChild(av);row.appendChild(nm);row.appendChild(pts);list.appendChild(row);
+  });
+  wrap.appendChild(list);return wrap;
 }
 
 function renderLobby(){
@@ -268,13 +322,15 @@ function renderLobby(){
   $('host-controls').style.display = amHost ? "block":"none";
   $('guest-wait').style.display = amHost ? "none":"block";
   if(amHost) $('btn-start').disabled = state.players.length<3;
+  const ls=$('lobby-scores');ls.innerHTML="";
+  if(state.scores && state.scores.some(s=>s.points>0)){ const sc=scoreCard("Scores"); if(sc) ls.appendChild(sc); }
 }
 
 function playerRow(p,voteable){
   const row=document.createElement('div');
   row.className="player"+(voteable?" voteable":"");
   const av=document.createElement('div');av.className="avatar";
-  av.style.background=avColor(p.id||p.name||"x");av.textContent=initials(p.name);
+  av.style.background=avColor(p.id||p.name);av.textContent=initials(p.name);
   const nm=document.createElement('div');nm.className="nm";
   nm.textContent=(p.name||"Player")+(p.id===myId?" (you)":"");
   row.appendChild(av);row.appendChild(nm);
@@ -289,34 +345,38 @@ function playerRow(p,voteable){
   return row;
 }
 
+function setPic(emo,imposter){
+  const img=$('front-pic'),span=$('front-emoji');
+  img.style.display='block';span.style.display='none';
+  img.onerror=()=>{img.style.display='none';span.style.display='block';span.textContent=emo;};
+  img.src=twemojiUrl(emo);
+}
+
 function renderGame(){
-  const phaseNames={reveal:"Reveal",vote:"Voting",results:"Results"};
+  const phaseNames={clue:"Clue time",vote:"Voting",results:"Results"};
   const catName=state.category||"Category";
   $('game-cat').textContent=(CATEGORY_EMOJI[catName]?CATEGORY_EMOJI[catName]+" ":"")+catName;
   $('game-phase').textContent=phaseNames[state.phase]||state.phase;
 
   const front=$('front'),flip=$('flip');
   if(!myCard){
-    $('front-emoji').textContent="⌛";
+    setPic("⌛");front.classList.remove('imposter');
     $('front-kicker').textContent="Not in this round";
     $('front-word').textContent="Sit tight";
     $('front-cat').textContent="You'll be dealt in next round";
-    front.classList.remove('imposter');
     $('game-note').textContent="You joined after the deal. You'll be included next round.";
   }else if(myCard.role==="imposter"){
-    front.classList.add('imposter');
-    $('front-emoji').textContent="🕵️";
+    front.classList.add('imposter');setPic("🕵️",true);
     $('front-kicker').textContent="You are the";
     $('front-word').textContent="IMPOSTER";
     $('front-cat').textContent="Category: "+myCard.category;
     $('game-note').textContent="Blend in. Give a vague clue that fits the category.";
   }else{
-    front.classList.remove('imposter');
-    $('front-emoji').textContent=emojiFor(myCard.word,myCard.category);
+    front.classList.remove('imposter');setPic(emojiFor(myCard.word,myCard.category));
     $('front-kicker').textContent="Your secret word";
     $('front-word').textContent=myCard.word;
     $('front-cat').textContent="Category: "+myCard.category;
-    $('game-note').textContent="Tap the card to peek, tap again to hide.";
+    $('game-note').textContent=state.phase==="clue"?"Say ONE word linked to your card.":"Tap the card to peek, tap again to hide.";
   }
   flip.onclick=()=>flip.classList.toggle('flipped');
 
@@ -328,11 +388,12 @@ function renderGame(){
   }else vc.style.display="none";
 
   const rc=$('results-card');rc.innerHTML="";
+  const gs=$('game-scores');gs.innerHTML="";
   if(state.phase==="results"&&state.result){
     const r=state.result;
     const banner=document.createElement('div');
     banner.className="banner "+(r.caught?"caught":"escaped");
-    banner.innerHTML=r.caught?"The group caught the imposter!<span class='big'>Group wins</span>":"The imposter slipped away!<span class='big'>Imposter wins</span>";
+    banner.innerHTML=r.caught?("Caught the imposter! Innocents +1<span class='big'>Group wins</span>"):("The imposter slipped away! Imposter +2<span class='big'>Imposter wins</span>");
     rc.appendChild(banner);
     const card=document.createElement('div');card.className="card";
     const h=document.createElement('h2');h.textContent="The reveal";card.appendChild(h);
@@ -342,15 +403,15 @@ function renderGame(){
     p1.append(" ("+r.category+").");card.appendChild(p1);
     const p2=document.createElement('p');p2.style.margin="0";p2.style.fontWeight="700";
     p2.textContent=(r.imposters.length>1?"Imposters: ":"The imposter was: ")+r.imposters.join(", ");
-    card.appendChild(p2);
-    rc.appendChild(card);
+    card.appendChild(p2);rc.appendChild(card);
+    const sc=scoreCard("Scoreboard");if(sc)gs.appendChild(sc);
   }
 
   const hc=$('host-game-controls'),hb=$('host-buttons');
   if(amHost){
     hc.style.display="block";hb.innerHTML="";
-    if(state.phase==="reveal"){
-      hb.appendChild(mkBtn("Start voting","btn-primary",()=>socket.emit("startVote")));
+    if(state.phase==="clue"){
+      hb.appendChild(mkBtn("Start voting now","btn-pink",()=>socket.emit("startVote")));
       hb.appendChild(mkBtn("New round","btn-ghost",()=>socket.emit("again")));
     }else if(state.phase==="vote"){
       hb.appendChild(mkBtn("Reveal imposter","btn-coral",()=>socket.emit("reveal")));
@@ -361,6 +422,25 @@ function renderGame(){
   }else hc.style.display="none";
 }
 function mkBtn(label,cls,fn){const b=document.createElement('button');b.className="btn "+cls;b.textContent=label;b.onclick=fn;return b;}
+
+/* countdown + voting-time blink, ticking locally from the server's phaseEndsAt */
+setInterval(()=>{
+  const el=$('timer');if(!el||!state)return;
+  const timed = (state.phase==="clue"||state.phase==="vote") && state.phaseEndsAt;
+  if(timed){
+    const rem=Math.max(0,Math.round((state.phaseEndsAt-(Date.now()+clockOffset))/1000));
+    el.style.display="block";
+    $('timer-val').textContent=fmt(rem);
+    $('timer-label').textContent = state.phase==="vote" ? "Voting ends in" : "Clue time";
+    const urgent = state.phase==="vote" || (state.phase==="clue"&&rem<=30);
+    el.classList.toggle('urgent',urgent);
+    const blink = state.phase==="vote" || (state.phase==="clue"&&rem<=30&&rem>0);
+    document.body.classList.toggle('blink',blink);
+  }else{
+    el.style.display="none";
+    document.body.classList.remove('blink');
+  }
+},250);
 
 function buildCatSeg(){
   const seg=$('seg-cat');seg.innerHTML="";
