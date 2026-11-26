@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Twinkl Imposter</title>
+<style>
+  :root{
+    --teal:#0ea5a0;--teal-dark:#0a8681;--teal-deep:#076460;--ink:#143a39;
+    --coral:#ff6b6b;--yellow:#ffc93c;--paper:#f4fbfa;--card:#ffffff;
+    --muted:#5e7d7b;--line:#d9ecea;--good:#19b36b;--bad:#ef4d5a;
+    --shadow:0 10px 30px rgba(7,100,96,.12);
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;padding:0}
+  body{
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    background:radial-gradient(1200px 500px at 50% -200px,#e7fffb 0%,rgba(231,255,251,0) 70%),var(--paper);
+    color:var(--ink);min-height:100vh;min-height:100dvh;line-height:1.5;-webkit-font-smoothing:antialiased;
+  }
+  .wrap{max-width:560px;margin:0 auto;padding:18px 16px 40px;min-height:100vh;min-height:100dvh;display:flex;flex-direction:column}
+  .brand{display:flex;align-items:center;justify-content:center;gap:10px;margin:6px 0 18px}
+  .brand .star{width:30px;height:30px;flex:none}
+  .brand h1{font-size:22px;margin:0;letter-spacing:.2px;font-weight:800;color:var(--teal-deep)}
+  .brand h1 span{color:var(--coral)}
+  .screen{display:none;flex:1;flex-direction:column}
+  .screen.active{display:flex}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:20px;box-shadow:var(--shadow);padding:20px;margin-bottom:16px}
+  h2{font-size:18px;margin:0 0 4px;font-weight:800}
+  .sub{color:var(--muted);font-size:14px;margin:0 0 16px}
+  label{display:block;font-weight:700;font-size:13px;margin:0 0 6px;color:var(--teal-deep)}
+  input[type=text]{width:100%;font-size:17px;padding:14px;border:2px solid var(--line);border-radius:14px;background:#fff;color:var(--ink);outline:none;font-family:inherit;transition:border-color .15s}
+  input[type=text]:focus{border-color:var(--teal)}
+  input.code{text-transform:uppercase;letter-spacing:6px;font-weight:800;text-align:center;font-size:24px}
+  .btn{display:block;width:100%;border:none;border-radius:14px;padding:15px 16px;font-size:16px;font-weight:800;font-family:inherit;cursor:pointer;transition:transform .08s ease,filter .15s;margin-top:12px}
+  .btn:active{transform:translateY(1px)}
+  .btn-primary{background:var(--teal);color:#fff;box-shadow:0 8px 18px rgba(14,165,160,.35)}
+  .btn-primary:hover{filter:brightness(1.05)}
+  .btn-coral{background:var(--coral);color:#fff;box-shadow:0 8px 18px rgba(255,107,107,.35)}
+  .btn-ghost{background:#eef7f6;color:var(--teal-deep);box-shadow:none}
+  .btn-ghost:hover{background:#e3f2f0}
+  .btn[disabled]{opacity:.5;cursor:not-allowed}
+  .btn-sm{padding:10px 12px;font-size:14px;margin-top:0;width:auto}
+  .or{display:flex;align-items:center;gap:12px;color:var(--muted);font-size:13px;margin:4px 0;font-weight:700}
+  .or::before,.or::after{content:"";height:1px;background:var(--line);flex:1}
+  .pill{display:inline-flex;align-items:center;gap:6px;background:#eef7f6;color:var(--teal-deep);border-radius:999px;padding:5px 12px;font-size:13px;font-weight:700}
+  .status{text-align:center;color:var(--muted);font-size:13px;margin-top:auto;padding-top:14px}
+  .dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--muted);margin-right:6px;vertical-align:middle}
+  .dot.on{background:var(--good)}.dot.off{background:var(--bad)}
+  .codebox{display:flex;align-items:center;justify-content:space-between;gap:10px;background:linear-gradient(135deg,var(--teal),var(--teal-dark));color:#fff;border-radius:16px;padding:16px 18px;margin-bottom:14px}
+  .codebox .lbl{font-size:12px;opacity:.85;font-weight:700;text-transform:uppercase;letter-spacing:1px}
+  .codebox .val{font-size:30px;font-weight:900;letter-spacing:8px;line-height:1}
+  .players{display:flex;flex-direction:column;gap:8px}
+  .player{display:flex;align-items:center;gap:10px;padding:10px 12px;border:1px solid var(--line);border-radius:14px;background:#fff}
+  .avatar{width:34px;height:34px;border-radius:50%;flex:none;display:flex;align-items:center;justify-content:center;font-weight:800;color:#fff;font-size:15px}
+  .player .nm{font-weight:700;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .player .tag{font-size:12px;font-weight:800;color:var(--coral);background:#ffe9e9;border-radius:999px;padding:3px 9px}
+  .player.voteable{cursor:pointer}
+  .player.voteable:hover{border-color:var(--teal)}
+  .player.picked{border-color:var(--coral);box-shadow:0 0 0 2px rgba(255,107,107,.25)}
+  .votecount{font-size:13px;font-weight:800;color:var(--muted);background:#f0f6f5;border-radius:999px;padding:3px 10px;min-width:26px;text-align:center}
+  .reveal{perspective:1200px;margin:8px 0 4px}
+  .flip{position:relative;width:100%;aspect-ratio:3/2;transition:transform .5s;transform-style:preserve-3d;cursor:pointer}
+  .flip.flipped{transform:rotateY(180deg)}
+  .face{position:absolute;inset:0;backface-visibility:hidden;border-radius:22px;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:18px;text-align:center}
+  .face.back{background:linear-gradient(135deg,var(--teal),var(--teal-deep));color:#fff}
+  .face.back .tap{font-weight:800;font-size:18px;letter-spacing:.3px}
+  .face.back .hint{opacity:.85;font-size:13px;margin-top:6px}
+  .face.front{transform:rotateY(180deg);background:#fff;border:3px solid var(--teal)}
+  .face.front.imposter{border-color:var(--coral);background:#fff6f6}
+  .face .kicker{font-size:12px;font-weight:800;letter-spacing:1.5px;text-transform:uppercase;color:var(--muted)}
+  .face .word{font-size:34px;font-weight:900;margin:6px 0;color:var(--teal-deep);word-break:break-word}
+  .face.imposter .word{color:var(--coral)}
+  .face .cat{font-size:14px;color:var(--muted);font-weight:700}
+  .rules{background:#fffaf0;border:1px solid #ffe6b3;border-radius:14px;padding:14px 16px;font-size:14px;color:#6b5a2e}
+  .rules b{color:#8a6a1a}.rules ol{margin:8px 0 0;padding-left:18px}.rules li{margin:4px 0}
+  .banner{border-radius:16px;padding:18px;text-align:center;margin-bottom:14px;font-weight:800}
+  .banner.caught{background:#e7f8ef;color:var(--good);border:1px solid #bdecd0}
+  .banner.escaped{background:#fdecee;color:var(--bad);border:1px solid #f6c7cc}
+  .banner .big{font-size:22px;display:block;margin-top:4px}
+  .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:12px 18px;border-radius:999px;font-weight:700;font-size:14px;opacity:0;transition:opacity .25s;pointer-events:none;z-index:50;max-width:90%;text-align:center}
+  .toast.show{opacity:1}
+  .row{display:flex;gap:10px}.row .btn{flex:1}
+  .mini{font-size:12px;color:var(--muted);text-align:center;margin-top:10px}
+  .seg{display:flex;gap:8px;margin-top:6px;flex-wrap:wrap}
+  .seg button{flex:1;min-width:70px;border:2px solid var(--line);background:#fff;border-radius:12px;padding:10px;font-weight:800;font-family:inherit;cursor:pointer;color:var(--muted);font-size:14px}
+  .seg button.on{border-color:var(--teal);background:#e6f6f4;color:var(--teal-deep)}
+  .foot{text-align:center;font-size:11px;color:var(--muted);margin-top:10px;opacity:.8}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="brand">
+    <svg class="star" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+      <path d="M12 1.6l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4 6.1 20.6l1.2-6.5L2.5 8.5l6.6-.9L12 1.6z" fill="#ffc93c" stroke="#0ea5a0" stroke-width="1.1" stroke-linejoin="round"/>
+    </svg>
+    <h1>Twinkl <span>Imposter</span></h1>
+  </div>
+
+  <!-- HOME -->
+  <section id="s-home" class="screen active">
+    <div class="card">
+      <h2>Start a game</h2>
+      <p class="sub">Create a room, then share the link or code with your friends.</p>
+      <label for="name1">Your name</label>
+      <input id="name1" type="text" maxlength="18" placeholder="e.g. Shinjini" autocomplete="off">
+      <button class="btn btn-primary" id="btn-create">Create a room</button>
+      <div class="or">or</div>
+      <label for="code">Join with a code</label>
+      <input id="code" type="text" class="code" maxlength="4" placeholder="ABCD" autocomplete="off" autocapitalize="characters">
+      <button class="btn btn-ghost" id="btn-join">Join room</button>
+    </div>
+    <div class="rules">
+      <b>How it works</b>
+      <ol>
+        <li>Everyone gets the same secret word, except one player, the imposter, who only sees the category.</li>
+        <li>Go round the room. Each person says ONE word linked to the secret word.</li>
+        <li>The imposter bluffs to blend in. Then everyone votes.</li>
+        <li>Catch the imposter and the group wins. Survive the vote and the imposter wins.</li>
+      </ol>
+    </div>
+    <div class="status"><span class="dot" id="home-dot"></span><span id="home-text">Connecting...</span></div>
+  </section>
+
+  <!-- LOBBY -->
+  <section id="s-lobby" class="screen">
+    <div class="codebox">
+      <div><div class="lbl">Room code</div><div class="val" id="lobby-code">----</div></div>
+      <button class="btn btn-coral btn-sm" id="btn-copy">Copy link</button>
+    </div>
+    <div class="card">
+      <h2>Players <span class="pill" id="lobby-count">0</span></h2>
+      <p class="sub" id="lobby-hint">Waiting for people to join...</p>
+      <div class="players" id="lobby-players"></div>
+    </div>
+    <div class="card" id="host-controls" style="display:none">
+      <h2>Game settings</h2>
+      <label>Category</label>
+      <div class="seg" id="seg-cat"></div>
+      <label style="margin-top:14px">Imposters</label>
+      <div class="seg" id="seg-imp">
+        <button data-imp="1" class="on">1</button>
+        <button data-imp="2">2</button>
+      </div>
+      <button class="btn btn-primary" id="btn-start" style="margin-top:16px">Deal the words</button>
+      <p class="mini">You are the host. Keep this tab open to run the game.</p>
+    </div>
+    <div class="card" id="guest-wait" style="display:none">
+      <p class="sub" style="margin:0">Waiting for the host to deal the words...</p>
+    </div>
+    <div class="status"><span class="dot" id="conn-dot"></span><span id="conn-text">Live</span>
+      &nbsp;&middot;&nbsp;<a href="#" id="leave-link" style="color:var(--muted)">Leave</a></div>
+  </section>
+
+  <!-- GAME -->
+  <section id="s-game" class="screen">
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+        <span class="pill" id="game-cat">Category</span>
+        <span class="pill" id="game-phase">Reveal</span>
+      </div>
+      <div class="reveal">
+        <div class="flip" id="flip">
+          <div class="face back">
+            <div class="tap">Tap to reveal your word</div>
+            <div class="hint">Keep your screen to yourself</div>
+          </div>
+          <div class="face front" id="front">
+            <div class="kicker" id="front-kicker">Your word</div>
+            <div class="word" id="front-word">...</div>
+            <div class="cat" id="front-cat"></div>
+          </div>
+        </div>
+      </div>
+      <p class="mini" id="game-note">Tap the card to peek, tap again to hide.</p>
+    </div>
+    <div class="card" id="vote-card" style="display:none">
+      <h2 id="vote-title">Who is the imposter?</h2>
+      <p class="sub" id="vote-sub">Tap the person you want to vote for.</p>
+      <div class="players" id="vote-players"></div>
+    </div>
+    <div id="results-card"></div>
+    <div class="card" id="host-game-controls" style="display:none">
+      <div class="row" id="host-buttons"></div>
+    </div>
+    <div class="status"><span class="dot" id="conn-dot2"></span><span id="conn-text2">Live</span>
+      &nbsp;&middot;&nbsp;<a href="#" id="leave-link2" style="color:var(--muted)">Leave</a></div>
+  </section>
+
+  <div class="foot">An internal Twinkl party game. Not an official Twinkl product.</div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script src="/socket.io/socket.io.js"></script>
+<script>
+"use strict";
+const CATS = ["Food & Drink","Animals","Places","The Office","Sports","Travel","Everyday Objects"];
+const $ = id => document.getElementById(id);
+const AV = ["#0ea5a0","#ff6b6b","#8a6bff","#ffb020","#2fa8d6","#19b36b","#e05fae","#f0803c"];
+function avColor(s){let h=0;for(let i=0;i<s.length;i++)h=(h*31+s.charCodeAt(i))>>>0;return AV[h%AV.length];}
+function initials(n){const p=(n||"?").trim().split(/\s+/);return((p[0]||"?")[0]+(p[1]?p[1][0]:"")).toUpperCase();}
+function showScreen(id){document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));$(id).classList.add('active');}
+let toastTimer=null;
+function toast(m){const t=$('toast');t.textContent=m;t.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.classList.remove('show'),2000);}
+
+let myId=null,state=null,myCard=null,amHost=false,roomCode=null,myName="";
+let selectedCat="(random)",selectedImp=1,myVote=null,lastRoundKey=null;
+
+const socket = io({ transports:["websocket","polling"] });
+
+socket.on("connect",()=>{ setConn(true); });
+socket.on("disconnect",()=>{ setConn(false); });
+function setConn(ok){
+  [["home-dot","home-text"],["conn-dot","conn-text"],["conn-dot2","conn-text2"]].forEach(([d,t])=>{
+    const dot=$(d),txt=$(t);if(!dot)return;
+    dot.classList.toggle('on',ok);dot.classList.toggle('off',!ok);
+    txt.textContent = ok ? (d==="home-dot"?"Ready":"Live") : "Reconnecting...";
+  });
+}
+
+socket.on("joined",d=>{
+  myId=d.id;roomCode=d.code;myName=d.name;
+  try{history.replaceState(null,"","#"+d.code);}catch(e){}
+  $('lobby-code').textContent=d.code;
+  showScreen('s-lobby');
+});
+socket.on("errorMsg",d=>toast(d.msg||"Something went wrong."));
+socket.on("card",c=>{ myCard=c; const f=$('flip'); if(f) f.classList.remove('flipped'); myVote=null; });
+socket.on("state",s=>{ state=s; amHost=(s.hostId===myId); applyState(); });
+
+function applyState(){
+  if(!state)return;
+  // detect new round to reset local vote
+  const rk = state.phase+"|"+(state.result?"r":"")+"|"+(state.players.length);
+  if(state.phase==="lobby"){ myCard=null; }
+  if(state.phase==="lobby"){ renderLobby(); showScreen('s-lobby'); }
+  else { renderGame(); if(!$('s-game').classList.contains('active')) showScreen('s-game'); }
+}
+
+function renderLobby(){
+  $('lobby-code').textContent=state.code;
+  $('lobby-count').textContent=state.players.length;
+  const box=$('lobby-players');box.innerHTML="";
+  state.players.forEach(p=>box.appendChild(playerRow(p,false)));
+  $('lobby-hint').textContent = state.players.length<3 ? "Need at least 3 players to start." : "Ready when you are.";
+  $('host-controls').style.display = amHost ? "block":"none";
+  $('guest-wait').style.display = amHost ? "none":"block";
+  if(amHost) $('btn-start').disabled = state.players.length<3;
+}
+
+function playerRow(p,voteable){
+  const row=document.createElement('div');
+  row.className="player"+(voteable?" voteable":"");
+  const av=document.createElement('div');av.className="avatar";
+  av.style.background=avColor(p.id||p.name||"x");av.textContent=initials(p.name);
+  const nm=document.createElement('div');nm.className="nm";
+  nm.textContent=(p.name||"Player")+(p.id===myId?" (you)":"");
+  row.appendChild(av);row.appendChild(nm);
+  if(p.isHost){const t=document.createElement('span');t.className="tag";t.textContent="HOST";row.appendChild(t);}
+  if(voteable){
+    const vc=document.createElement('span');vc.className="votecount";
+    vc.textContent=(state.voteCounts&&state.voteCounts[p.id])||0;row.appendChild(vc);
+    if(myVote===p.id)row.classList.add('picked');
+    if(p.id===myId){row.classList.remove('voteable');row.style.opacity=".55";}
+    else row.onclick=()=>{myVote=p.id;socket.emit("vote",{target:p.id});toast("Vote cast for "+(p.name||"player"));renderGame();};
+  }
+  return row;
+}
+
+function renderGame(){
+  const phaseNames={reveal:"Reveal",vote:"Voting",results:"Results"};
+  $('game-cat').textContent=state.category||"Category";
+  $('game-phase').textContent=phaseNames[state.phase]||state.phase;
+
+  const front=$('front'),flip=$('flip');
+  if(!myCard){
+    $('front-kicker').textContent="Not in this round";
+    $('front-word').textContent="Sit tight";
+    $('front-cat').textContent="You'll be dealt in next round";
+    front.classList.remove('imposter');
+    $('game-note').textContent="You joined after the deal. You'll be included next round.";
+  }else if(myCard.role==="imposter"){
+    front.classList.add('imposter');
+    $('front-kicker').textContent="You are the";
+    $('front-word').textContent="IMPOSTER";
+    $('front-cat').textContent="Category: "+myCard.category;
+    $('game-note').textContent="Blend in. Give a vague clue that fits the category.";
+  }else{
+    front.classList.remove('imposter');
+    $('front-kicker').textContent="Your secret word";
+    $('front-word').textContent=myCard.word;
+    $('front-cat').textContent="Category: "+myCard.category;
+    $('game-note').textContent="Tap the card to peek, tap again to hide.";
+  }
+  flip.onclick=()=>flip.classList.toggle('flipped');
+
+  // vote
+  const vc=$('vote-card');
+  if(state.phase==="vote"){
+    vc.style.display="block";
+    const box=$('vote-players');box.innerHTML="";
+    state.players.forEach(p=>box.appendChild(playerRow(p,true)));
+  }else vc.style.display="none";
+
+  // results
+  const rc=$('results-card');rc.innerHTML="";
+  if(state.phase==="results"&&state.result){
+    const r=state.result;
+    const banner=document.createElement('div');
+    banner.className="banner "+(r.caught?"caught":"escaped");
+    banner.innerHTML=r.caught?"The group caught the imposter!<span class='big'>Group wins</span>":"The imposter slipped away!<span class='big'>Imposter wins</span>";
+    rc.appendChild(banner);
+    const card=document.createElement('div');card.className="card";
+    const h=document.createElement('h2');h.textContent="The reveal";card.appendChild(h);
+    const p1=document.createElement('p');p1.className="sub";p1.style.margin="0 0 8px";
+    p1.append("The secret word was ");
+    const b=document.createElement('b');b.textContent=r.word;p1.appendChild(b);
+    p1.append(" ("+r.category+").");card.appendChild(p1);
+    const p2=document.createElement('p');p2.style.margin="0";p2.style.fontWeight="700";
+    p2.textContent=(r.imposters.length>1?"Imposters: ":"The imposter was: ")+r.imposters.join(", ");
+    card.appendChild(p2);
+    rc.appendChild(card);
+  }
+
+  // host buttons
+  const hc=$('host-game-controls'),hb=$('host-buttons');
+  if(amHost){
+    hc.style.display="block";hb.innerHTML="";
+    if(state.phase==="reveal"){
+      hb.appendChild(mkBtn("Start voting","btn-primary",()=>socket.emit("startVote")));
+      hb.appendChild(mkBtn("New round","btn-ghost",()=>socket.emit("again")));
+    }else if(state.phase==="vote"){
+      hb.appendChild(mkBtn("Reveal imposter","btn-coral",()=>socket.emit("reveal")));
+    }else if(state.phase==="results"){
+      hb.appendChild(mkBtn("Play again","btn-primary",()=>socket.emit("again")));
+      hb.appendChild(mkBtn("Back to lobby","btn-ghost",()=>socket.emit("lobby")));
+    }
+  }else hc.style.display="none";
+}
+function mkBtn(label,cls,fn){const b=document.createElement('button');b.className="btn "+cls;b.textContent=label;b.onclick=fn;return b;}
+
+/* category selector */
+function buildCatSeg(){
+  const seg=$('seg-cat');seg.innerHTML="";
+  ["(random)"].concat(CATS).forEach(c=>{
+    const b=document.createElement('button');
+    b.textContent=c==="(random)"?"Surprise me":c;
+    if(c===selectedCat)b.classList.add('on');
+    b.onclick=()=>{selectedCat=c;socket.emit("settings",{category:c});buildCatSeg();};
+    seg.appendChild(b);
+  });
+}
+buildCatSeg();
+$('seg-imp').querySelectorAll('button').forEach(b=>{
+  b.onclick=()=>{selectedImp=parseInt(b.dataset.imp,10);socket.emit("settings",{imposters:selectedImp});
+    $('seg-imp').querySelectorAll('button').forEach(x=>x.classList.remove('on'));b.classList.add('on');};
+});
+
+/* prefill code from URL hash */
+(function(){const h=(location.hash||"").replace('#','').toUpperCase().replace(/[^A-Z]/g,'').slice(0,4);if(h.length===4)$('code').value=h;})();
+$('code').addEventListener('input',e=>{e.target.value=e.target.value.toUpperCase().replace(/[^A-Z]/g,'').slice(0,4);});
+
+$('btn-create').onclick=()=>{const n=$('name1').value.trim();if(!n){$('name1').focus();return toast("Enter your name first");}myName=n;socket.emit("create",{name:n});};
+$('btn-join').onclick=()=>{const n=$('name1').value.trim();if(!n){$('name1').focus();return toast("Enter your name first");}
+  const c=$('code').value.trim().toUpperCase().replace(/[^A-Z]/g,'').slice(0,4);if(c.length!==4){$('code').focus();return toast("Enter the 4-letter code");}
+  myName=n;socket.emit("join",{code:c,name:n});};
+$('btn-start').onclick=()=>socket.emit("start",{category:selectedCat,imposters:selectedImp});
+$('btn-copy').onclick=async()=>{const link=location.href.split('#')[0]+"#"+roomCode;
+  try{await navigator.clipboard.writeText(link);toast("Link copied");}catch(e){toast(link);}};
+function leave(e){if(e)e.preventDefault();try{history.replaceState(null,"","#");}catch(err){}location.reload();}
+$('leave-link').onclick=leave;$('leave-link2').onclick=leave;
+</script>
+</body>
+</html>

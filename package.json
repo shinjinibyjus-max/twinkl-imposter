@@ -1,0 +1,16 @@
+{
+  "name": "twinkl-imposter",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Twinkl Imposter - a party word game with a hidden imposter. One server, one shared link, everyone plays from their own phone.",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "dependencies": {
+    "socket.io": "^4.8.4"
+  }
+}
